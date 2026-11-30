@@ -50,6 +50,7 @@
             "pullSecret": { "type": "string" }
           }
         },
+        "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
         "containerSecurityContext": { "type": "object" },
         "resources": { "type": "object" },
         "livenessProbe": { "type": "object" },

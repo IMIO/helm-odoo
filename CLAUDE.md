@@ -31,7 +31,7 @@ The `helmlint.sh` script is used as a pre-commit hook and runs `helm lint` on ch
 
 The main deployment (`templates/deployment.yaml`) runs **two containers** in a single pod:
 
-1. **Nginx** — reverse proxy that handles HTTP (port 80→8069) and long-polling WebSocket (port 80→8072), gzip compression, and X-Forwarded headers for SSL termination. `nginx.proxyTimeouts.read`/`.send` render `proxy_read_timeout`/`proxy_send_timeout` in `location /` only, and only when non-empty (empty, the default, keeps nginx's 60 s and a byte-identical `nginx.conf`); `read` must be >= `odoo.limit_time_real`, which the chart documents rather than derives or checks.
+1. **Nginx** — reverse proxy that handles HTTP (port 80→8069) and long-polling WebSocket (port 80→8072), gzip compression, and X-Forwarded headers for SSL termination. The listen port is `nginx.containerPort` (default `80`), shared by the sidecar and the maintenance-page pods (normal + hook): it drives both nginx `listen` directives and the `nginx-http`/`maint-http` container ports, which the Services and probes reference **by name**, so the Service port (`service.port`, and `80` for the maintenance page) stays decoupled from it. A non-root nginx (unprivileged image) needs a port >= 1024. `nginx.proxyTimeouts.read`/`.send` render `proxy_read_timeout`/`proxy_send_timeout` in `location /` only, and only when non-empty (empty, the default, keeps nginx's 60 s and a byte-identical `nginx.conf`); `read` must be >= `odoo.limit_time_real`, which the chart documents rather than derives or checks.
 2. **Odoo** — the ERP application (port 8069 HTTP, port 8072 long-polling)
 
 Strategy is always `Recreate` by default (no rolling updates, since Odoo requires a single writer).
@@ -142,7 +142,7 @@ The selector uses **positive** `matchLabels` (`..selectorLabels` + `app.kubernet
 
 ### Health Checks
 
-Both liveness and readiness probes for Odoo hit `/web/health` on the Odoo HTTP port. Liveness has a 120s initial delay; readiness has 30s. The Nginx sidecar probes hit `/healthz` on port 80, which returns 200 directly without proxying to Odoo.
+Both liveness and readiness probes for Odoo hit `/web/health` on the Odoo HTTP port. Liveness has a 120s initial delay; readiness has 30s. The Nginx sidecar probes hit `/healthz` on the named `nginx-http` port (`nginx.containerPort`), which returns 200 directly without proxying to Odoo.
 
 ### PostgreSQL
 
