@@ -53,7 +53,7 @@ spec:
             {{- toYaml .Values.nginx.containerSecurityContext | nindent 12 }}
           ports:
             - name: nginx-http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.nginx.containerPort }}
               protocol: TCP
           resources:
             {{- toYaml .Values.nginx.resources | nindent 12 }}
@@ -182,7 +182,7 @@ spec:
           {{- toYaml .Values.nginx.containerSecurityContext | nindent 10 }}
         ports:
         - name: maint-http
-          containerPort: 80
+          containerPort: {{ .Values.nginx.containerPort }}
           protocol: TCP
         volumeMounts:
         - name: {{ include "..fullname" . }}-config-volume

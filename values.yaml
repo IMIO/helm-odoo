@@ -34,16 +34,32 @@ nginx:
     ## Optionally specify an imagePullSecret.
     ## Secret must be manually created in the namespace.
     ## pullSecret:
+  # Port nginx listens on, in the nginx sidecar and in the maintenance-page pods.
+  # The Services keep exposing service.port (80 for the maintenance page), so the
+  # ingress is not affected. A non-root nginx cannot bind a port below 1024: use
+  # 8080 or above (see containerSecurityContext below). 8069 and 8072 are rejected:
+  # Odoo listens on them in the same pod.
+  containerPort: 80
   # Container-level securityContext for the nginx sidecar (and the maintenance-page
   # pods, which also run nginx). Stock nginx:alpine is designed to run with a ROOT
   # master that writes /var/cache/nginx + /run/nginx.pid and drops its workers to
   # the nginx user — so it is run as root here, but with every capability dropped
   # except the four nginx genuinely needs (these are still gated even for uid 0
-  # once ALL is dropped): NET_BIND_SERVICE (bind :80), SETUID/SETGID (drop workers
-  # to the nginx user) and CHOWN (chown the cache/temp dirs to that user).
+  # once ALL is dropped): NET_BIND_SERVICE (bind containerPort 80), SETUID/SETGID
+  # (drop workers to the nginx user) and CHOWN (chown the cache/temp dirs to that user).
   # This overrides the pod-level non-root securityContext for the nginx container.
-  # To run fully non-root instead, switch the image to nginxinc/nginx-unprivileged
-  # (listens on 8080) and adjust service.port / the container port accordingly.
+  # To run nginx non-root instead, use an unprivileged image and
+  # a port >= 1024. Values are merged, so set runAsUser and the added capabilities
+  # explicitly rather than dropping them:
+  #   image:
+  #     repository: nginxinc/nginx-unprivileged
+  #     tag: "1.30-alpine"   # its tags differ from the official image's: set one
+  #   containerPort: 8080
+  #   containerSecurityContext:
+  #     runAsNonRoot: true
+  #     runAsUser: 101   # nginx user of that image; null if the cluster assigns the uid
+  #     capabilities:
+  #       add: []
   containerSecurityContext:
     runAsNonRoot: false
     runAsUser: 0
@@ -66,16 +82,17 @@ nginx:
   # requests:
   #   cpu: 100m
   #   memory: 128Mi
+  # The probes target the named container port, so they follow containerPort.
   livenessProbe:
     httpGet:
       path: /healthz
-      port: 80
+      port: nginx-http
     initialDelaySeconds: 10
     periodSeconds: 30
   readinessProbe:
     httpGet:
       path: /healthz
-      port: 80
+      port: nginx-http
     initialDelaySeconds: 5
     periodSeconds: 10
   # Proxy timeouts of the Odoo HTTP location (`location /`; `/websocket` is not

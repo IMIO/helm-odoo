@@ -16,7 +16,7 @@ data:
       ''      close;
     }
     server {
-      listen 80;
+      listen {{ .Values.nginx.containerPort }};
 
       client_max_body_size 0;    
       proxy_set_header Host $http_host;
@@ -82,7 +82,7 @@ data:
   default.conf: |-
     # default.conf
     server { 
-      listen 80 default_server;
+      listen {{ .Values.nginx.containerPort }} default_server;
       server_name  _ ;
 
       location / {

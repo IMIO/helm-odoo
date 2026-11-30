@@ -57,7 +57,7 @@ spec:
         # Named nginx-http so the {{ $fullName }}-nginx Service (targetPort:
         # nginx-http) routes here while Odoo is scaled to 0.
         - name: nginx-http
-          containerPort: 80
+          containerPort: {{ .Values.nginx.containerPort }}
           protocol: TCP
         volumeMounts:
         - name: {{ $fullName }}-config-volume
