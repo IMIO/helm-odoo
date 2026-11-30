@@ -50,7 +50,13 @@
             "pullSecret": { "type": "string" }
           }
         },
-        "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "containerPort": {
+          "description": "nginx listen port. Not 8069 or 8072: Odoo listens on them in the same pod.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "not": { "enum": [8069, 8072] }
+        },
         "containerSecurityContext": { "type": "object" },
         "resources": { "type": "object" },
         "livenessProbe": { "type": "object" },

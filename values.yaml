@@ -37,7 +37,8 @@ nginx:
   # Port nginx listens on, in the nginx sidecar and in the maintenance-page pods.
   # The Services keep exposing service.port (80 for the maintenance page), so the
   # ingress is not affected. A non-root nginx cannot bind a port below 1024: use
-  # 8080 or above (see containerSecurityContext below).
+  # 8080 or above (see containerSecurityContext below). 8069 and 8072 are rejected:
+  # Odoo listens on them in the same pod.
   containerPort: 80
   # Container-level securityContext for the nginx sidecar (and the maintenance-page
   # pods, which also run nginx). Stock nginx:alpine is designed to run with a ROOT
