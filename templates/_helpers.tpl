@@ -221,8 +221,8 @@ extraEnv/extraEnvFrom (plus the externalsecrets.extraSecrets, via ..envFromList)
 NOT name or command (each Job sets those).
 data_dir (/var/lib/odoo) is a scratch emptyDir (see ..hookVolumes): `odoo -i`/`-u`
 write attachments to the filestore, and the image's own /var/lib/odoo is not
-writable under an arbitrary UID (OpenShift restricted-v2) or a read-only root
-filesystem. The persistence PVC is NOT mounted: on pre-install it does not exist
+writable under an arbitrary UID or a read-only root filesystem. The persistence
+PVC is NOT mounted: on pre-install it does not exist
 yet (a normal resource, applied after the hooks), and on pre-upgrade an RWO volume
 held by the running Odoo pod on another node would block the hook pod before its
 `prepare` initContainer could scale Odoo down. Files the hooks write to the local
