@@ -216,13 +216,19 @@ Call with (dict "ctx" $ "extraEnvFrom" <list> "hook" <bool>).
 
 {{/*
 Shared spec for the Odoo init/update hook Job containers.
-Renders image, pull policy, the odoo.conf mount, extraVolumeMounts and
+Renders image, pull policy, the odoo.conf and data_dir mounts, extraVolumeMounts and
 extraEnv/extraEnvFrom (plus the externalsecrets.extraSecrets, via ..envFromList) — but
-NOT name or command (each Job sets those). Filestore
-(PVC) is intentionally not mounted: the hooks only touch the database, and
-skipping the RWO volume avoids contention with the running Odoo deployment. The
-extra* blocks mirror the web/cron workloads so values-driven additions (e.g. a
-CA-trust bundle) are present in the hook pods too. Call with the root context.
+NOT name or command (each Job sets those).
+data_dir (/var/lib/odoo) is a scratch emptyDir (see ..hookVolumes): `odoo -i`/`-u`
+write attachments to the filestore, and the image's own /var/lib/odoo is not
+writable under an arbitrary UID or a read-only root filesystem. The persistence
+PVC is NOT mounted: on pre-install it does not exist
+yet (a normal resource, applied after the hooks), and on pre-upgrade an RWO volume
+held by the running Odoo pod on another node would block the hook pod before its
+`prepare` initContainer could scale Odoo down. Files the hooks write to the local
+filestore are therefore discarded with the pod. The extra* blocks mirror the
+web/cron workloads so values-driven additions (e.g. a CA-trust bundle) are present
+in the hook pods too. Call with the root context.
 */}}
 {{- define "..hookOdooContainer" -}}
 image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
@@ -234,6 +240,8 @@ volumeMounts:
     mountPath: /etc/odoo/odoo.conf
     subPath: odoo.conf
     readOnly: true
+  - name: {{ include "..fullname" . }}-odoo-data
+    mountPath: /var/lib/odoo
 {{- with .Values.extraVolumeMounts }}
 {{- toYaml . | nindent 2 }}
 {{- end }}
@@ -249,7 +257,8 @@ envFrom:
 {{- end }}
 
 {{/*
-Volumes for the init/update hook Jobs: the odoo.conf secret plus any extraVolumes
+Volumes for the init/update hook Jobs: the odoo.conf secret, a scratch emptyDir
+for data_dir (see ..hookOdooContainer for why not the PVC) and any extraVolumes
 (mirroring the web/cron workloads). Call with root context.
 */}}
 {{- define "..hookVolumes" -}}
@@ -261,6 +270,8 @@ Volumes for the init/update hook Jobs: the odoo.conf secret plus any extraVolume
         the runtime <fullname>-odoo-conf is a NORMAL resource, applied only after
         pre-install hooks, so it is not yet available to the Jobs. */}}
     secretName: "{{ include "..fullname" . }}-odoo-conf{{ if not .Values.existingSecret.enabled }}-hook{{ end }}"
+- name: {{ include "..fullname" . }}-odoo-data
+  emptyDir: {}
 {{- with .Values.extraVolumes }}
 {{- toYaml . | nindent 0 }}
 {{- end }}
