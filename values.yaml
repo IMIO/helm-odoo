@@ -163,6 +163,12 @@ odoo:
   unaccent: "False"
   addons_path: /mnt/extra-addons
   smtp_server: ""
+  smtp_port: 25
+  smtp_user: ""
+  # Used by the generated Secret backend. For External Secrets, configure
+  # externalsecrets.properties.odoo.smtpPassword instead.
+  smtp_password: ""
+  smtp_ssl: false
   load_language: en_US
   without_demo: all
   # dbfilter is used to filter the databases that the user can see in a multi-tenant setup
@@ -334,6 +340,10 @@ externalsecrets:
       adminPasswd:
         key: ""
         property: odoo-admin-passwd
+      # SMTP password, requested only when odoo.smtp_user is set. key "" -> odooKey.
+      smtpPassword:
+        key: ""
+        property: smtp-password
   # Additional secrets pulled from Vault and injected as environment variables
   # (envFrom) into the Odoo container, the cron deployment and the init/update hook
   # Jobs (so `odoo -i` / `odoo -u` see them too). Each entry <name> renders an

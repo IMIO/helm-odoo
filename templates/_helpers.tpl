@@ -100,6 +100,7 @@ The password and port are intentionally NOT tpl-rendered (a secret / a number).
 Generate odoo.conf content.
 Call with dict: "Values" .Values "dbHost" <host> "dbPort" <port> "dbName" <name>
 "dbUser" <user> "dbPassword" <password> "adminPasswd" <passwd>
+"smtpPassword" <SMTP password>
 Connection and sensitive values are passed as parameters so both secrets.yaml
 and externalsecrets.yaml can share a single source of truth.
 */}}
@@ -140,6 +141,10 @@ admin_passwd = {{ .adminPasswd }}
 list_db = {{ .Values.odoo.list_db }}
 unaccent = {{ .Values.odoo.unaccent }}
 smtp_server = {{ .Values.odoo.smtp_server }}
+smtp_port = {{ .Values.odoo.smtp_port | int }}
+smtp_user = {{ .Values.odoo.smtp_user }}
+smtp_password = {{ .smtpPassword }}
+smtp_ssl = {{ .Values.odoo.smtp_ssl }}
 load_language = {{ .Values.odoo.load_language }}
 log_level = {{ .Values.odoo.log_level }}
 log_handler = {{ .Values.odoo.log_handler }}
@@ -156,6 +161,7 @@ copy in externalsecrets.yaml — single source of truth). Each credential picks 
 own Vault key so the DB password can be shared with the PostgreSQL secret:
   db_password  (postgresqlPassword): explicit key -> postgresqlKey -> odooKey
   admin_passwd (odooAdminPasswd):    explicit key -> odooKey
+  smtp_password (smtpPassword):      explicit key -> odooKey, only when smtp_user is set
 The resolved keys are rendered through "tpl" (context $) like the other
 identity/routing values; the "property" names are NOT tpl-rendered. `dig` gives
 nil-safe access to the (possibly-overridden) properties.odoo.* maps.
@@ -171,6 +177,12 @@ Call with the root context; render under `data:` with `nindent 2`.
   remoteRef:
     key: {{ tpl (default $es.odooKey (dig "adminPasswd" "key" "" $es.properties.odoo) | toString) $ }}
     property: {{ dig "adminPasswd" "property" "odoo-admin-passwd" $es.properties.odoo }}
+{{- if .Values.odoo.smtp_user }}
+- secretKey: smtpPassword
+  remoteRef:
+    key: {{ tpl (default $es.odooKey (dig "smtpPassword" "key" "" $es.properties.odoo) | toString) $ }}
+    property: {{ dig "smtpPassword" "property" "smtp-password" $es.properties.odoo }}
+{{- end }}
 {{- end }}
 
 {{/*

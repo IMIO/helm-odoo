@@ -128,6 +128,10 @@
         },
         "addons_path": { "type": "string" },
         "smtp_server": { "type": "string" },
+        "smtp_port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "smtp_user": { "type": "string" },
+        "smtp_password": { "type": "string" },
+        "smtp_ssl": { "type": "boolean" },
         "load_language": { "type": "string" },
         "without_demo": {
           "description": "\"all\"/module list, or a boolean.",
