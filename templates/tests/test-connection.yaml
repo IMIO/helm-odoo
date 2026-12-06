@@ -12,6 +12,7 @@ spec:
   automountServiceAccountToken: false
   securityContext:
     {{- toYaml .Values.securityContext | nindent 4 }}
+  {{- include "..imagePullSecrets" (dict "ctx" . "images" (list)) | nindent 2 }}
   restartPolicy: Never
   containers:
     - name: curl

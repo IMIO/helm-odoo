@@ -17,6 +17,8 @@ image:
   ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   ## pullSecret:
 
+# Additional image pull secrets available to chart pods. The legacy per-image
+# pullSecret settings below are also included for the workloads that use them.
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
@@ -31,6 +33,7 @@ nginx:
   image:
     repository: nginx
     tag: "1.30.7-alpine"
+    pullPolicy: IfNotPresent
     ## Optionally specify an imagePullSecret.
     ## Secret must be manually created in the namespace.
     ## pullSecret:
@@ -96,16 +99,16 @@ nginx:
     initialDelaySeconds: 5
     periodSeconds: 10
   # Proxy timeouts of the Odoo HTTP location (`location /`; `/websocket` is not
-  # affected). Values are nginx time strings (`300s`, `10m`). An empty value renders
-  # no directive, so nginx keeps its default of 60s.
+  # affected). Values are nginx time strings (`300s`, `10m`). Keep `read` at least
+  # as high as `odoo.limit_time_real` when overriding either default.
   # Rule: `read` must be >= odoo.limit_time_real, and so must the timeout of every
   # proxy in front of the pod (ingress, CDN). Otherwise the client gets an error
   # while Odoo finishes the request and commits it, and the user retries work that
-  # already went through. The defaults (60s here, limit_time_real: 120) do not meet it.
+  # already went through.
   proxyTimeouts:
     # proxy_read_timeout: maximum time between two reads from Odoo. Odoo sends
     # nothing until the response is ready, so in practice it caps the request duration.
-    read: ""
+    read: "120s"
     # proxy_send_timeout: maximum time between two writes of the request to Odoo
     # (e.g. a slow upload).
     send: ""

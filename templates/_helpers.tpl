@@ -215,6 +215,35 @@ Call with (dict "ctx" $ "extraEnvFrom" <list> "hook" <bool>).
 {{- end }}
 
 {{/*
+Render the general imagePullSecrets list and the legacy per-image secret settings.
+Pass the image kinds used in the pod as `images` (app and/or nginx).
+*/}}
+{{- define "..imagePullSecrets" -}}
+{{- $ctx := .ctx -}}
+{{- $secrets := list -}}
+{{- range $ctx.Values.imagePullSecrets -}}
+{{- $secrets = append $secrets .name -}}
+{{- end -}}
+{{- if has "app" .images -}}
+{{- with $ctx.Values.image.pullSecret -}}
+{{- $secrets = append $secrets . -}}
+{{- end -}}
+{{- end -}}
+{{- if has "nginx" .images -}}
+{{- with $ctx.Values.nginx.image.pullSecret -}}
+{{- $secrets = append $secrets . -}}
+{{- end -}}
+{{- end -}}
+{{- $secrets = uniq $secrets -}}
+{{- if $secrets }}
+imagePullSecrets:
+{{- range $secrets }}
+  - name: {{ . | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
 Shared spec for the Odoo init/update hook Job containers.
 Renders image, pull policy, the odoo.conf and data_dir mounts, extraVolumeMounts and
 extraEnv/extraEnvFrom (plus the externalsecrets.extraSecrets, via ..envFromList) — but

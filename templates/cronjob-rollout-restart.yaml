@@ -75,10 +75,7 @@ spec:
           restartPolicy: {{ .Values.rolloutRestart.restartPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- if .Values.image.pullSecret }}
-          imagePullSecrets:
-            - name: {{ .Values.image.pullSecret }}
-          {{- end }}
+          {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "app")) | nindent 10 }}
           containers:
             - name: kubectl
               image: "{{ .Values.rolloutRestart.image | default .Values.odoo.hooks.kubectlImage }}"
