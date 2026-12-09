@@ -65,25 +65,6 @@ The following table lists the configurable parameters of the helm-odoo chart and
 
 See the [values.yaml](values.yaml) file for more information.
 
-### Image pulls and proxy timeout
-
-For private registries, `imagePullSecrets` accepts a list of Kubernetes Secret
-names and makes them available to chart-managed pods:
-
-```yaml
-imagePullSecrets:
-  - name: registry-credentials
-```
-
-The legacy `image.pullSecret` and `nginx.image.pullSecret` settings remain
-supported and are combined with this list. Nginx has its own
-`nginx.image.pullPolicy`, separate from the Odoo image's `image.pullPolicy`.
-
-The default `nginx.proxyTimeouts.read` is `120s`, matching the default
-`odoo.limit_time_real`. If you change either value, keep the nginx read timeout
-at least as high as Odoo's request limit. Any ingress or other proxy in front of
-the chart should allow at least as much time as well.
-
 ### Database configuration
 
 Database configuration is split into two clearly-scoped sections:
