@@ -42,10 +42,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       {{- end }}
-      {{- if .Values.image.pullSecret }}
-      imagePullSecrets:
-        - name: {{ .Values.image.pullSecret }}
-      {{- end }}
+      {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "app")) | nindent 6 }}
       containers:
         - name: {{ include "..fullname" . }}-cron
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"

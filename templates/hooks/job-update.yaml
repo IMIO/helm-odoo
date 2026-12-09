@@ -35,10 +35,7 @@ spec:
       serviceAccountName: {{ $fullName }}-hook
       securityContext:
         {{- toYaml .Values.securityContext | nindent 8 }}
-      {{- if .Values.image.pullSecret }}
-      imagePullSecrets:
-        - name: {{ .Values.image.pullSecret }}
-      {{- end }}
+      {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "app")) | nindent 6 }}
       initContainers:
         {{- include "..hookScaleDownInitContainer" . | nindent 8 }}
         {{- if .Values.odoo.hooks.waitForDb }}

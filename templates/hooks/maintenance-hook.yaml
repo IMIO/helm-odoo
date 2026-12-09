@@ -44,13 +44,11 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.securityContext | nindent 8 }}
-      {{- if .Values.nginx.image.pullSecret }}
-      imagePullSecrets:
-        - name: {{ .Values.nginx.image.pullSecret }}
-      {{- end }}
+      {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "nginx")) | nindent 6 }}
       containers:
       - name: nginx
         image: "{{ .Values.nginx.image.repository }}:{{ .Values.nginx.image.tag }}"
+        imagePullPolicy: {{ .Values.nginx.image.pullPolicy }}
         securityContext:
           {{- toYaml .Values.nginx.containerSecurityContext | nindent 10 }}
         ports:

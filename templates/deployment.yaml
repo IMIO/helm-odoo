@@ -41,14 +41,11 @@ spec:
       initContainers:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.image.pullSecret }}
-      imagePullSecrets:
-        - name: {{ .Values.image.pullSecret }}
-      {{- end }}
+      {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "app" "nginx")) | nindent 6 }}
       containers:
         - name: {{ include "..fullname" . }}-proxy
           image: "{{ .Values.nginx.image.repository }}:{{ .Values.nginx.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          imagePullPolicy: {{ .Values.nginx.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.nginx.containerSecurityContext | nindent 12 }}
           ports:
@@ -171,13 +168,11 @@ spec:
       automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
       securityContext:
         {{- toYaml .Values.securityContext | nindent 8 }}
-      {{- if .Values.nginx.image.pullSecret }}
-      imagePullSecrets:
-        - name: {{ .Values.nginx.image.pullSecret }}
-      {{- end }}
+      {{- include "..imagePullSecrets" (dict "ctx" . "images" (list "nginx")) | nindent 6 }}
       containers:
       - name: nginx
         image: "{{ .Values.nginx.image.repository }}:{{ .Values.nginx.image.tag }}"
+        imagePullPolicy: {{ .Values.nginx.image.pullPolicy }}
         securityContext:
           {{- toYaml .Values.nginx.containerSecurityContext | nindent 10 }}
         ports:
