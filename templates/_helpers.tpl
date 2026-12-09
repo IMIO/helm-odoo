@@ -106,6 +106,7 @@ and externalsecrets.yaml can share a single source of truth.
 */}}
 {{- define "..odooConf" -}}
 [options]
+http_interface = 0.0.0.0
 proxy_mode = {{ .Values.odoo.proxy_mode }}
 {{- if .Values.odoo.addons_path }}
 addons_path = {{ .Values.odoo.addons_path }}
