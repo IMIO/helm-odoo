@@ -99,12 +99,12 @@ nginx:
     initialDelaySeconds: 5
     periodSeconds: 10
   # Proxy timeouts of the Odoo HTTP location (`location /`; `/websocket` is not
-  # affected). Values are nginx time strings (`300s`, `10m`). Keep `read` at least
-  # as high as `odoo.limit_time_real` when overriding either default.
-  # Rule: `read` must be >= odoo.limit_time_real, and so must the timeout of every
-  # proxy in front of the pod (ingress, CDN). Otherwise the client gets an error
-  # while Odoo finishes the request and commits it, and the user retries work that
-  # already went through.
+  # affected). Values are nginx time strings (`300s`, `10m`). An empty value renders
+  # no directive, so nginx keeps its default of 60s.
+  # Rule: `read` must be >= odoo.limit_time_real (120 by default, hence
+  # `read: 120s`), and so must the timeout of every proxy in front of the pod
+  # (ingress, CDN). Otherwise the client gets an error while Odoo finishes the
+  # request and commits it, and the user retries work that already went through.
   proxyTimeouts:
     # proxy_read_timeout: maximum time between two reads from Odoo. Odoo sends
     # nothing until the response is ready, so in practice it caps the request duration.
