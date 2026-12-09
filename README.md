@@ -86,6 +86,20 @@ Database configuration is split into two clearly-scoped sections:
 Only one section is ever read at a time, depending on `postgresql.enabled` — no key is
 shared between the bundled and external scenarios.
 
+### SMTP configuration
+
+Configure the outgoing mail server with `odoo.smtp_server`, `odoo.smtp_port`,
+`odoo.smtp_user`, and `odoo.smtp_ssl`. With the generated-secret backend,
+`odoo.smtp_password` is written into the generated `odoo.conf` Secret. For
+production, prefer the External Secrets backend: when `odoo.smtp_user` is set,
+the chart reads the password from `externalsecrets.properties.odoo.smtpPassword`
+(default Vault property `smtp-password`, using `odooKey` unless a key override is
+provided). The password is not requested from Vault when SMTP authentication is
+not configured.
+
+With `existingSecret.enabled: true`, configure SMTP directly in the supplied
+`odoo.conf`; the chart does not modify that Secret.
+
 ### Use an existing Secret for Odoo configuration
 
 You can use an existing secret for the Odoo configuration.
@@ -214,8 +228,8 @@ things still need explicit configuration for production:
   `externalDatabase.*` (e.g. [CloudNativePG](https://github.com/cloudnative-pg/cloudnative-pg)).
   The bundled CloudPirates PostgreSQL uses ephemeral storage and is dev/test only.
 - [ ] **Secrets** — use `existingSecret.enabled: true` or `externalsecrets.enabled: true`
-  instead of inline `odoo.admin_passwd` / `externalDatabase.password` so credentials
-  never live in plaintext values.
+  instead of inline `odoo.admin_passwd` / `odoo.smtp_password` / `externalDatabase.password`
+  so credentials never live in plaintext values.
 - [ ] **Resources** — set `resources` (Odoo), `nginx.resources` and `cron.resources`.
 - [ ] **securityContext** — defaults assume the official Odoo image (`odoo` user,
   uid 100 / gid 101). If you use a custom image with a different user, override
